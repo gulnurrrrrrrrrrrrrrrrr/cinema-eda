@@ -1,0 +1,48 @@
+{
+  "info": {
+    "name": "cinema-eda",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. POST /tickets (бронирование A5)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\": 1, \"movieTitle\": \"Inception\", \"seatNumber\": \"A5\", \"price\": 3000}"
+        },
+        "url": "http://localhost:8081/tickets"
+      }
+    },
+    {
+      "name": "2. POST /tickets повтор на A5 (отказ в seat-service)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\": 2, \"movieTitle\": \"Inception\", \"seatNumber\": \"A5\", \"price\": 3000}"
+        },
+        "url": "http://localhost:8081/tickets"
+      }
+    },
+    {
+      "name": "3. GET /tickets (ticket-service)",
+      "request": { "method": "GET", "url": "http://localhost:8081/tickets" }
+    },
+    {
+      "name": "4. GET /seats (seat-service)",
+      "request": { "method": "GET", "url": "http://localhost:8082/seats" }
+    },
+    {
+      "name": "5. GET /payments (payment-service)",
+      "request": { "method": "GET", "url": "http://localhost:8083/payments" }
+    },
+    {
+      "name": "6. GET /notifications (notification-service)",
+      "request": { "method": "GET", "url": "http://localhost:8084/notifications" }
+    }
+  ]
+}
