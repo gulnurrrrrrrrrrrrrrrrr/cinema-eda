@@ -5,38 +5,20 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.5</version>
-        <relativePath/>
+        <groupId>com.cinema</groupId>
+        <artifactId>cinema-eda</artifactId>
+        <version>1.0</version>
     </parent>
 
-    <groupId>com.cinema</groupId>
     <artifactId>seat-service</artifactId>
-    <version>1.0</version>
-
-    <properties>
-        <java.version>21</java.version>
-    </properties>
 
     <dependencies>
+        <!-- web, jpa, kafka, redis, flyway, postgresql, actuator приходят из common -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <groupId>com.cinema</groupId>
+            <artifactId>common</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-jpa</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.postgresql</groupId>
-            <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.kafka</groupId>
-            <artifactId>spring-kafka</artifactId>
-        </dependency>
+
     </dependencies>
 
     <build>

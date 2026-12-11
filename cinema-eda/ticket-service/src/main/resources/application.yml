@@ -2,12 +2,37 @@ server:
   port: 8081
 
 spring:
-  datasource:
-    url: jdbc:postgresql://ticket-db:5432/ticketdb
+  application:
+    name: ticket-service
+  config:
+    import: classpath:common.yml
+  datasource:                       # primary (запись + чтения сразу после своей записи)
+    url: jdbc:postgresql://${DB_HOST:ticket-db}:5432/ticketdb
     username: postgres
     password: postgres
-  jpa:
-    hibernate:
-      ddl-auto: update
-  kafka:
-    bootstrap-servers: kafka:9092
+  flyway:
+    url: jdbc:postgresql://${DB_HOST:ticket-db}:5432/ticketdb
+    user: postgres
+    password: postgres
+    locations: classpath:db/common,classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
+
+db:
+  replica:                          # streaming read replica: @Transactional(readOnly = true)
+    url: jdbc:postgresql://${DB_REPLICA_HOST:ticket-db-replica}:5432/ticketdb
+
+outbox:
+  relay:
+    enabled: true
+
+cache:
+  enabled: true
+
+seat-service:
+  url: ${SEAT_SERVICE_URL:http://seat-service:8082}
+  connect-timeout: 1s
+  read-timeout: 2s
+
+booking:
+  read-your-writes-window: 30s
