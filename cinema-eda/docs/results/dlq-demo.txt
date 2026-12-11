@@ -1,0 +1,38 @@
+
+================ 1. Временная ошибка: БД notification-service недоступна ================
+    ОЖИДАНИЕ: 4 повтора с задержками 1 с, 2 с, 4 с, 8 с; затем сообщение уходит в booking-events.DLT;
+              остальные сервисы не затронуты (бронь CONFIRMED). После восстановления БД - replay из DLQ,
+              уведомление создаётся; другие группы получают повтор, но отбрасывают его как дубликат.
+  [PASS] сага не зависит от notification-service: ожидалось 'CONFIRMED', фактически 'CONFIRMED'
+
+--- Ждём исчерпания повторов (~30 с)...
+
+--- Логи notification-service: попытки с растущей задержкой
+    notification-service  | 10:48:46.575 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 1 обработки booking-events-2@9 не удалась: PSQLExcep
+    notification-service  | 10:48:50.586 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 1 обработки payment-events-2@4 не удалась: UnknownHo
+    notification-service  | 10:48:54.594 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 2 обработки booking-events-2@9 не удалась: UnknownHo
+    notification-service  | 10:48:59.604 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 2 обработки payment-events-2@4 не удалась: UnknownHo
+    notification-service  | 10:49:04.612 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 3 обработки booking-events-2@9 не удалась: UnknownHo
+    notification-service  | 10:49:11.625 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 3 обработки payment-events-2@4 не удалась: UnknownHo
+  [PASS] сообщение попало в DLQ: ожидалось '1', фактически '1'
+
+--- GET /admin/dlq/booking-events.DLT (последнее сообщение):
+    key=bf31ad1b-7513-4407-98f1-10564f327432 group=notification-service
+    error=Listener method 'public void com.cinema.notification.NotificationListener.on(java.lang.String)' threw exception; Could not open JPA EntityManager for 
+
+--- Восстанавливаем БД и делаем replay
+{"replayed":1,"topic":"booking-events.DLT"}
+{"replayed":1,"topic":"payment-events.DLT"}
+  [PASS] уведомления по брони восстановлены (Created, PaymentSucceeded, Confirmed): ожидалось '3', фактически '3'
+  [PASS] платёж не задвоился после replay: ожидалось '1', фактически '1'
+
+================ 2. Ядовитое сообщение (битый JSON) ================
+    ОЖИДАНИЕ: без повторов (NonRetryableEventException) сразу в DLQ во ВСЕХ группах-консьюмерах,
+              партиция не блокируется - следующая бронь проходит.
+     notification-service -> Listener method 'public void com.cinema.notification.NotificationListener.on(java.lang.Str
+     payment-service -> Listener method 'public void com.cinema.payment.BookingEventsListener.on(java.lang.String)
+     seat-service -> Listener method 'public void com.cinema.seat.SeatEventsListener.on(java.lang.String)' thre
+  [PASS] копий в DLQ (seat, payment, notification): ожидалось '3', фактически '3'
+  [PASS] после ядовитого сообщения система работает: ожидалось 'CONFIRMED', фактически 'CONFIRMED'
+
+ИТОГ: PASS=6 FAIL=0

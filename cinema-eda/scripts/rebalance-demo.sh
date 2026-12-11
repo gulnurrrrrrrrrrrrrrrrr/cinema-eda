@@ -12,7 +12,7 @@ check "участников группы до масштабирования" "1
 assignment
 
 step "docker compose --profile scale up -d notification-service-2"
-docker compose --profile scale up -d notification-service-2 > /dev/null 2>&1
+docker compose --profile scale up -d notification-service-2 2>&1 | tail -1 | sed "s/^/    /"
 check "участников группы после масштабирования" "2" "$(wait_for members 2 120)"
 assignment
 step "Логи rebalancing (partitions assigned/revoked):"

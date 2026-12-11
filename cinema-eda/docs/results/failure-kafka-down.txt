@@ -1,0 +1,24 @@
+
+================ Kafka: падение одного брокера (RF=3, min.insync.replicas=2) ================
+    ОЖИДАНИЕ: кластер продолжает работать, лидеры партиций переезжают, ISR = 2 реплики, сага проходит.
+
+--- Топик booking-events без kafka-3:
+    	Topic: booking-events	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 2,1	Elr: 	LastKnownElr: 
+    	Topic: booking-events	Partition: 1	Leader: 1	Replicas: 3,1,2	Isr: 1,2	Elr: 	LastKnownElr: 
+    	Topic: booking-events	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2	Elr: 	LastKnownElr: 
+  [PASS] сага при 2 из 3 брокеров: ожидалось 'CONFIRMED', фактически 'CONFIRMED'
+
+================ Kafka: недоступен весь кластер ================
+    ОЖИДАНИЕ: POST /bookings всё равно 201 (бронь и событие сохраняются в одной транзакции в outbox),
+              бронь в PENDING_PAYMENT, outbox копит неотправленные события, /health kafka = DEGRADED;
+              после запуска Kafka relay отправляет накопленное и сага завершается.
+  [PASS] бронирование без Kafka: ожидалось '201', фактически '201'
+  [PASS] бронь ждёт: ожидалось 'PENDING_PAYMENT', фактически 'PENDING_PAYMENT'
+  [PASS] события копятся в outbox: pending > 0 (фактически 1)
+  [PASS] /health kafka: ожидалось 'DEGRADED', фактически 'DEGRADED'
+
+--- Запускаем Kafka
+  [PASS] outbox опустел: ожидалось '0', фактически '0'
+  [PASS] сага завершилась после восстановления Kafka: ожидалось 'CONFIRMED', фактически 'CONFIRMED'
+
+ИТОГ: PASS=7 FAIL=0

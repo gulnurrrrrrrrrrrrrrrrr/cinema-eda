@@ -249,7 +249,8 @@ services:
       <<: *service-health
       test: ["CMD-SHELL", "curl -fs http://localhost:8083/health > /dev/null"]
 
-  notification-service: &notification-service
+  notification-service:
+    image: cinema-eda-notification-service   # общий образ для обоих экземпляров
     build:
       context: .
       args:
@@ -269,10 +270,17 @@ services:
   # Второй экземпляр notification-service для демонстрации rebalancing consumer group:
   #   docker compose --profile scale up -d notification-service-2
   notification-service-2:
-    <<: *notification-service
+    image: cinema-eda-notification-service   # тот же образ, без проброса порта на хост
     container_name: notification-service-2
-    ports: !reset []
     profiles: ["scale"]
+    restart: on-failure
+    depends_on:
+      <<: *kafka-deps
+      notification-db:
+        condition: service_healthy
+    healthcheck:
+      <<: *service-health
+      test: ["CMD-SHELL", "curl -fs http://localhost:8084/health > /dev/null"]
 
 volumes:
   notification-db-data:
