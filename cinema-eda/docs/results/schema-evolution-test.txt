@@ -1,0 +1,21 @@
+
+================ 1. JUnit: SchemaEvolutionTest ================
+    -------------------------------------------------------------------------------
+    Test set: com.cinema.common.events.SchemaEvolutionTest
+    -------------------------------------------------------------------------------
+    Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.995 s -- in com.cinema.common.events.SchemaEvolutionTest
+  [PASS] тесты эволюции схем: ожидалось 'Tests run: 9, Failures: 0, Errors: 0', фактически 'Tests run: 9, Failures: 0, Errors: 0'
+
+================ 2. v2-событие обрабатывается старым консьюмером (payment-service знает только v1) ================
+    outbox ticket-service: BookingCreated v2 channel=BOX_OFFICE
+  [PASS] версия события: ожидалось '2 channel=BOX_OFFICE', фактически '2 channel=BOX_OFFICE'
+  [PASS] payment-service (v1-консьюмер) провёл оплату: ожидалось 'PAID', фактически 'PAID'
+  [PASS] notification-service (v2-консьюмер) прочитал channel: ожидалось '1', фактически '1'
+
+================ 3. v1-событие обрабатывается новым консьюмером (notification-service, channel отсутствует) ================
+    Опубликовано старое событие v1 без поля channel (eventId=83707be7-7dfa-4fe5-8b84-5ac19b6ab6fc)
+  [PASS] уведомление по v1-событию создано: ожидалось '1', фактически '1'
+    Текст: Бронь 0b8de2b9 создана: сеанс 2602, место A1, к оплате 1500 ₸ (канал: не указан, событие v1)
+  [PASS] payment-service не списал повторно (1 платёж на бронь): ожидалось '1', фактически '1'
+
+ИТОГ: PASS=6 FAIL=0

@@ -1,5 +1,8 @@
 # Общие настройки всех сервисов (подключается через spring.config.import: classpath:common.yml)
 spring:
+  datasource:
+    hikari:
+      connection-timeout: 3000   # при недоступной БД быстро получаем ошибку (а не ждём 30 с)
   jackson:
     default-property-inclusion: non_null
   jpa:
@@ -58,4 +61,6 @@ logging:
   level:
     org.apache.kafka: WARN
     org.springframework.kafka: WARN
+    # строки "partitions assigned/revoked" - видно rebalancing consumer group
+    org.springframework.kafka.listener.KafkaMessageListenerContainer: INFO
     org.hibernate.engine.jdbc.spi.SqlExceptionHelper: ERROR

@@ -1,0 +1,30 @@
+
+================ Медленный сервис: seat-service отвечает 3 с (read timeout ticket-service = 2 с) ================
+    ОЖИДАНИЕ: каждая попытка обрывается по таймауту 2 с, 3 попытки с паузами ~200 мс и ~400 мс (+jitter),
+              итог 503 примерно за 6-7 с вместо бесконечного ожидания; затем circuit breaker OPEN -> 503 сразу.
+              Удержание, которое seat-service всё же сделал после таймаута, снимется задачей истечения (самовосстановление).
+    попытка 1: HTTP 503 за 6730 мс -> seat-service не ответил после 3 попыток: SocketTimeoutException: Read timed out
+    попытка 2: HTTP 503 за 4827 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
+    попытка 3: HTTP 503 за 79 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
+  [PASS] медленный seat-service -> 503: ожидалось '503', фактически '503'
+  [PASS] после размыкания цепи ответ быстрый: последний 503 < 500 мс (фактически 79 мс)
+  [PASS] circuit breaker: ожидалось 'OPEN', фактически 'OPEN'
+
+--- Логи ticket-service: экспоненциальная задержка с jitter
+    ticket-service  | 10:47:01.687 WARN  [cid=slow-1] SeatClient                   : Retry #1 вызова seat-service через 265 мс (с jitter): org.springframework.web.client.RestClientException:
+    ticket-service  | 10:47:03.961 WARN  [cid=slow-1] SeatClient                   : Retry #2 вызова seat-service через 272 мс (с jitter): org.springframework.web.client.RestClientException:
+    ticket-service  | 10:47:08.968 WARN  [cid=slow-2] SeatClient                   : Retry #1 вызова seat-service через 272 мс (с jitter): org.springframework.web.client.RestClientException:
+    ticket-service  | 10:47:11.253 WARN  [cid=slow-2] SeatClient                   : Circuit breaker seat-service: State transition from CLOSED to OPEN
+    ticket-service  | 10:47:11.253 WARN  [cid=slow-2] SeatClient                   : Retry #2 вызова seat-service через 425 мс (с jitter): org.springframework.web.client.RestClientException:
+
+--- Осиротевшие удержания (seat-service выполнил hold после таймаута клиента):
+    A1|HELD|2026-12-11 10:50:56.763096+00
+    A2|HELD|2026-12-11 10:51:02.247738+00
+    A4|HELD|2026-12-11 10:52:02.679199+00
+    A5|HELD|2026-12-11 10:52:09.973419+00
+    -> бронь для них не создана; задача истечения освободит их по hold_expires_at
+
+--- Убираем задержку, ждём HALF_OPEN
+  [PASS] бронирование снова работает: ожидалось '201', фактически '201'
+
+ИТОГ: PASS=4 FAIL=0

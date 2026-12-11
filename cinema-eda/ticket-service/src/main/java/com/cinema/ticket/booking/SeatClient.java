@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
@@ -80,12 +81,12 @@ public class SeatClient implements HealthIndicator {
                 .failureRateThreshold(50)
                 .waitDurationInOpenState(Duration.ofSeconds(10))
                 .permittedNumberOfCallsInHalfOpenState(2)
-                .recordExceptions(ResourceAccessException.class, HttpServerErrorException.class)
+                .recordException(SeatClient::isTransientFailure)
                 .build());
         this.retry = Retry.of("seat-service", RetryConfig.custom()
                 .maxAttempts(3)
                 .intervalFunction(IntervalFunction.ofExponentialRandomBackoff(Duration.ofMillis(200), 2.0, 0.5))
-                .retryExceptions(ResourceAccessException.class, HttpServerErrorException.class)
+                .retryOnException(SeatClient::isTransientFailure)
                 .build());
 
         retry.getEventPublisher().onRetry(e -> log.warn("Retry #{} вызова seat-service через {} мс (с jitter): {}",
@@ -112,10 +113,30 @@ public class SeatClient implements HealthIndicator {
         } catch (CallNotPermittedException e) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "seat-service временно недоступен (circuit breaker OPEN), повторите позже");
-        } catch (ResourceAccessException | HttpServerErrorException e) {
+        } catch (RestClientException e) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "seat-service не ответил после 3 попыток: " + e.getMessage());
+                    "seat-service не ответил после 3 попыток: " + rootMessage(e));
         }
+    }
+
+    /**
+     * Временный сбой = имеет смысл повторить и он считается отказом для circuit breaker:
+     * нет соединения / таймаут (в т.ч. таймаут чтения тела ответа) / 5xx.
+     * 409 и 404 - это бизнес-ответы, а не сбой.
+     */
+    static boolean isTransientFailure(Throwable e) {
+        if (e instanceof ResourceAccessException || e instanceof HttpServerErrorException) {
+            return true;
+        }
+        return e instanceof RestClientException && e.getCause() instanceof IOException;
+    }
+
+    private static String rootMessage(Throwable e) {
+        Throwable t = e;
+        while (t.getCause() != null) {
+            t = t.getCause();
+        }
+        return t.getClass().getSimpleName() + ": " + t.getMessage();
     }
 
     /** Компенсация, если бронь не удалось сохранить. Без повторов: потерянное удержание всё равно истечёт. */

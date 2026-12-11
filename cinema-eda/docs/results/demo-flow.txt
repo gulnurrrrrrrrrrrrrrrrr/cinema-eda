@@ -1,0 +1,68 @@
+
+================ 1. Успешная бронь: hold -> оплата -> подтверждение -> место SOLD ================
+    POST /bookings -> {"holdExpiresAt":"2026-12-11T10:42:06.656887281Z","seat":"A3","price":2000.00,"showId":2501,"bookingId":"14186791-2b5f-4ebb-82fe-c7e5d6d08c25","status":"PENDING_PAYMENT"} 201
+  [PASS] HTTP код: ожидалось '201', фактически '201'
+
+--- GET /users/7/bookings сразу после своей записи -> read-your-writes (primary)
+    X-Read-From: primary
+    X-Consistency: read-your-writes(primary)
+  [PASS] статус брони: ожидалось 'CONFIRMED', фактически 'CONFIRMED'
+  [PASS] место в seat-service: ожидалось 'SOLD', фактически 'SOLD'
+  [PASS] платёж в payment-service: ожидалось 'PAID', фактически 'PAID'
+  [PASS] уведомлений (Created, PaymentSucceeded, Confirmed): ожидалось '3', фактически '3'
+
+================ 2. Оплата отклонена (userId=13): компенсация - бронь CANCELLED, место снова AVAILABLE ================
+    POST /bookings -> {"holdExpiresAt":"2026-12-11T10:42:08.574241153Z","seat":"A4","price":2000.00,"showId":2501,"bookingId":"74520033-1e86-4920-b3bc-569a8b4345cc","status":"PENDING_PAYMENT"} 201
+  [PASS] статус брони: ожидалось 'CANCELLED', фактически 'CANCELLED'
+  [PASS] причина отмены: ожидалось 'PAYMENT_FAILED', фактически 'PAYMENT_FAILED'
+  [PASS] место освобождено: ожидалось 'AVAILABLE', фактически 'AVAILABLE'
+  [PASS] платёж: ожидалось 'FAILED', фактически 'FAILED'
+
+================ 3. Таймаут удержания: оплата 'зависла', удержание истекло -> отмена и ВОЗВРАТ денег ================
+    Замедляем payment-service на 15 с (платёжный шлюз отвечает медленно)
+    Бронь d6510493-0081-4eed-adae-2f5559893558 создана, статус PENDING_PAYMENT
+    Помечаем удержание истёкшим (задача seat-service освободит место в течение 5 с)
+{"status":"удержание помечено истёкшим, задача освободит место","bookingId":"d6510493-0081-4eed-adae-2f5559893558"}
+  [PASS] бронь отменена по таймауту: ожидалось 'CANCELLED', фактически 'CANCELLED'
+  [PASS] причина: ожидалось 'HOLD_EXPIRED', фактически 'HOLD_EXPIRED'
+    Ждём, пока 'медленная' оплата всё-таки пройдёт и придёт компенсация (возврат)...
+  [PASS] платёж после отмены возвращён: ожидалось 'REFUNDED', фактически 'REFUNDED'
+  [PASS] место свободно: ожидалось 'AVAILABLE', фактически 'AVAILABLE'
+
+--- Цепочка уведомлений по брони d6510493-0081-4eed-adae-2f5559893558:
+    - BookingCreated : Бронь d6510493 создана: сеанс 2501, место A4, к оплате 2000 ₸ (канал: WEB)
+    - SeatHoldExpired : Время удержания места A4 по брони d6510493 истекло
+    - BookingCancelled : Бронь d6510493 отменена: время на оплату истекло
+    - PaymentSucceeded : Оплата 2000 ₸ по брони d6510493 прошла
+    - PaymentRefunded : Возврат 2000 ₸ по брони d6510493 выполнен
+
+================ 4. Запросы чтения ================
+
+--- GET /movies (2 раза: MISS -> HIT из Redis)
+    X-Cache: HIT
+    X-Read-From: redis
+    X-Cache: HIT
+    X-Read-From: redis
+
+--- GET /shows/2501/seats (доступность мест)
+     {'showId': 2501, 'total': 100, 'available': 97, 'held': 0, 'sold': 3}
+
+--- GET /reports/top-movies (топ-5 за 30 дней)
+     Inception 2949 6590000.0
+     Interstellar 1230 2775500.0
+     The Dark Knight 966 2175500.0
+     Dune: Part Two 800 1753500.0
+     Barbie 666 1502000.0
+
+--- GET /reports/revenue-by-cinema
+     Riverside Cinema Shymkent 4590 10339500.0
+     Silk Way Cinema Astana 4602 10332500.0
+     Aurora Cinema Almaty 4586 10290500.0
+     Northern Lights Astana 4560 10282500.0
+     Mega Screen Almaty 4575 10248500.0
+
+--- GET /users/7/bookings?consistency=eventual (чтение с реплики)
+    X-Read-From: replica
+    X-Consistency: eventual(replica)
+
+ИТОГ: PASS=13 FAIL=0

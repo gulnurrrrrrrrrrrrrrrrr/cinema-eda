@@ -58,6 +58,7 @@ public class ReplicaRoutingConfig {
         HikariDataSource primary = properties.initializeDataSourceBuilder().type(HikariDataSource.class).build();
         primary.setPoolName("primary");
         primary.setMaximumPoolSize(20);
+        primary.setConnectionTimeout(3000);
 
         AbstractRoutingDataSource routing = new AbstractRoutingDataSource() {
             @Override

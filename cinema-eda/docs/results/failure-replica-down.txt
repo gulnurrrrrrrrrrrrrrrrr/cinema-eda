@@ -1,0 +1,18 @@
+
+================ Отказ реплики БД: ticket-db-replica остановлена ================
+    ОЖИДАНИЕ: read-only запросы автоматически уходят на primary (X-Read-From: primary), ошибок нет;
+              /health ticket-service = DEGRADED (replica: DEGRADED); после запуска чтения возвращаются на реплику.
+  [PASS] до отказа: сеансы читаются с: ожидалось 'replica', фактически 'replica'
+
+--- Реплика остановлена, ждём проверку доступности (каждые 3 с)
+  [PASS] GET /shows работает: ожидалось '200', фактически '200'
+  [PASS] чтение переключено на: ожидалось 'primary', фактически 'primary'
+  [PASS] отчёт работает (тоже read-only): ожидалось '200', фактически '200'
+  [PASS] /health replica: ожидалось 'DEGRADED', фактически 'DEGRADED'
+    ticket-service  | 10:48:03.851 WARN  [cid=-] ReplicaRoutingConfig         : Реплика БД недоступна - read-only запросы переключ
+
+--- Запускаем реплику (догоняет primary по слоту репликации)
+  [PASS] после восстановления чтение с: ожидалось 'replica', фактически 'replica'
+  [PASS] /health replica: ожидалось 'UP', фактически 'UP'
+
+ИТОГ: PASS=7 FAIL=0
