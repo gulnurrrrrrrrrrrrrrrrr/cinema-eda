@@ -1,0 +1,19 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: notification-service
+  config:
+    import: classpath:common.yml
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:notification-db}:5432/notificationdb
+    username: notification_user
+    password: notification_pass
+  flyway:
+    url: jdbc:postgresql://${DB_HOST:notification-db}:5432/notificationdb
+    user: notification_user
+    password: notification_pass
+    locations: classpath:db/common,classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0

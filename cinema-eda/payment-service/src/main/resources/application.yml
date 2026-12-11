@@ -1,0 +1,29 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: payment-service
+  config:
+    import: classpath:common.yml
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:payment-db}:5432/paymentdb
+    username: postgres
+    password: postgres
+  flyway:
+    url: jdbc:postgresql://${DB_HOST:payment-db}:5432/paymentdb
+    user: postgres
+    password: postgres
+    locations: classpath:db/common,classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
+
+outbox:
+  relay:
+    enabled: true
+
+payment:
+  # Имитация платёжного шлюза: эти пользователи получают отказ банка (демо компенсации саги)
+  declined-users: ${PAYMENT_DECLINED_USERS:13}
+  # Лимит суммы одной оплаты
+  max-amount: 10000
