@@ -4,3 +4,26 @@ target/
 .vscode/
 *.log
 .race-tmp-*/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Build output and dependencies
+build/
+out/
+*.class
+node_modules/
+
+# Docker volume data / local dumps
+data/
+*.dump
+*.tar
+
+# OS / editor
+.DS_Store
+Thumbs.db
