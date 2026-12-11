@@ -1,48 +1,454 @@
 {
   "info": {
-    "name": "cinema-eda",
+    "name": "cinema-eda (final)",
+    "description": "Полный демо-сценарий. Сеансы в будущем: id 2401-2700.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "variable": [
+    {
+      "key": "ticket",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "seat",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "payment",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "notification",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "showId",
+      "value": "2690"
+    },
+    {
+      "key": "showDate",
+      "value": "2026-12-20"
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    }
+  ],
   "item": [
     {
-      "name": "1. POST /tickets (бронирование A5)",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"userId\": 1, \"movieTitle\": \"Inception\", \"seatNumber\": \"A5\", \"price\": 3000}"
+      "name": "0. Здоровье",
+      "item": [
+        {
+          "name": "GET :8081/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8081/health"
+          }
         },
-        "url": "http://localhost:8081/tickets"
-      }
-    },
-    {
-      "name": "2. POST /tickets повтор на A5 (отказ в seat-service)",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"userId\": 2, \"movieTitle\": \"Inception\", \"seatNumber\": \"A5\", \"price\": 3000}"
+        {
+          "name": "GET :8082/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8082/health"
+          }
         },
-        "url": "http://localhost:8081/tickets"
-      }
+        {
+          "name": "GET :8083/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8083/health"
+          }
+        },
+        {
+          "name": "GET :8084/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8084/health"
+          }
+        }
+      ]
     },
     {
-      "name": "3. GET /tickets (ticket-service)",
-      "request": { "method": "GET", "url": "http://localhost:8081/tickets" }
+      "name": "1. Каталог (Redis + реплика)",
+      "item": [
+        {
+          "name": "GET /movies (смотреть X-Cache, X-Read-From)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/movies"
+          }
+        },
+        {
+          "name": "GET /shows на дату",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/shows?date={{showDate}}"
+          }
+        },
+        {
+          "name": "GET /cinemas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/cinemas"
+          }
+        },
+        {
+          "name": "GET карта мест сеанса",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{seat}}/shows/{{showId}}/seats"
+          }
+        },
+        {
+          "name": "POST /movies -> MovieCreated -> инвалидация кэша",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{ticket}}/movies",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Movie {{$timestamp}}\",\n  \"genre\": \"Drama\",\n  \"durationMin\": 120,\n  \"releaseYear\": 2026\n}"
+            }
+          }
+        }
+      ]
     },
     {
-      "name": "4. GET /seats (seat-service)",
-      "request": { "method": "GET", "url": "http://localhost:8082/seats" }
+      "name": "2. Сага: успешная бронь",
+      "item": [
+        {
+          "name": "POST /bookings (место A10)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "postman-happy"
+              }
+            ],
+            "url": "{{ticket}}/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"showId\": \"{{showId}}\",\n  \"seat\": \"A10\",\n  \"channel\": \"MOBILE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('bookingId', pm.response.json().bookingId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /bookings/{id} (через 2-3 с -> CONFIRMED)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/bookings/{{bookingId}}"
+          }
+        },
+        {
+          "name": "GET платёж (PAID)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{payment}}/payments/booking/{{bookingId}}"
+          }
+        },
+        {
+          "name": "GET уведомления брони (3 шт.)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{notification}}/notifications?bookingId={{bookingId}}"
+          }
+        },
+        {
+          "name": "GET /users/1/bookings (read-your-writes -> primary)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/users/1/bookings"
+          }
+        },
+        {
+          "name": "POST повтор на то же место -> 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{ticket}}/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 2,\n  \"showId\": \"{{showId}}\",\n  \"seat\": \"A10\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 место занято', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
-      "name": "5. GET /payments (payment-service)",
-      "request": { "method": "GET", "url": "http://localhost:8083/payments" }
+      "name": "3. Сага: компенсации",
+      "item": [
+        {
+          "name": "POST /bookings userId=13 -> оплата отклонена",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{ticket}}/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 13,\n  \"showId\": \"{{showId}}\",\n  \"seat\": \"B10\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('bookingId', pm.response.json().bookingId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /bookings/{id} -> CANCELLED / PAYMENT_FAILED",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/bookings/{{bookingId}}"
+          }
+        },
+        {
+          "name": "POST chaos: payment медленный 15 с",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{payment}}/admin/chaos?delayMs=15000"
+          }
+        },
+        {
+          "name": "POST /bookings (место C10)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{ticket}}/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 8,\n  \"showId\": \"{{showId}}\",\n  \"seat\": \"C10\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('bookingId', pm.response.json().bookingId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST истечь удержание сейчас (таймаут)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{seat}}/admin/holds/{{bookingId}}/expire-now"
+          }
+        },
+        {
+          "name": "GET /bookings/{id} -> CANCELLED / HOLD_EXPIRED",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/bookings/{{bookingId}}"
+          }
+        },
+        {
+          "name": "GET платёж через ~15 с -> REFUNDED",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{payment}}/payments/booking/{{bookingId}}"
+          }
+        },
+        {
+          "name": "GET цепочка уведомлений",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{notification}}/notifications?bookingId={{bookingId}}"
+          }
+        },
+        {
+          "name": "POST chaos: payment без задержки",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{payment}}/admin/chaos?delayMs=0"
+          }
+        }
+      ]
     },
     {
-      "name": "6. GET /notifications (notification-service)",
-      "request": { "method": "GET", "url": "http://localhost:8084/notifications" }
+      "name": "4. Отчёты",
+      "item": [
+        {
+          "name": "GET топ фильмов",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/reports/top-movies?limit=10"
+          }
+        },
+        {
+          "name": "GET выручка по кинотеатрам",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/reports/revenue-by-cinema"
+          }
+        },
+        {
+          "name": "GET брони пользователя 42 (реплика)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/users/42/bookings?consistency=eventual"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Наблюдение и отказоустойчивость",
+      "item": [
+        {
+          "name": "GET репликация",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/admin/replication"
+          }
+        },
+        {
+          "name": "GET circuit breaker",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/admin/circuit-breaker"
+          }
+        },
+        {
+          "name": "GET outbox ticket-service",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ticket}}/admin/outbox"
+          }
+        },
+        {
+          "name": "POST chaos: seat-service медленный 3 с",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{seat}}/admin/chaos?delayMs=3000"
+          }
+        },
+        {
+          "name": "POST /bookings при медленном seat-service -> 503",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{ticket}}/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 3,\n  \"showId\": \"{{showId}}\",\n  \"seat\": \"D10\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST chaos: seat-service без задержки",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{seat}}/admin/chaos?delayMs=0"
+          }
+        },
+        {
+          "name": "GET DLQ booking-events.DLT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{notification}}/admin/dlq/booking-events.DLT"
+          }
+        },
+        {
+          "name": "POST replay DLQ booking-events.DLT",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{notification}}/admin/dlq/booking-events.DLT/replay"
+          }
+        }
+      ]
     }
   ]
 }

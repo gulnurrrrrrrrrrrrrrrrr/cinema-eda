@@ -1,0 +1,71 @@
+%% Архитектура Cinema EDA.
+%% Жирные стрелки (==>) - синхронный HTTP; пунктир (-.->) - асинхронно через Kafka;
+%% тонкие стрелки - сервис и его собственное хранилище (чужие БД недоступны).
+flowchart TB
+    client(["Клиент / Postman"])
+
+    subgraph COL_T["ticket-service :8081"]
+        direction TB
+        TS["<b>ticket-service</b><br/>каталог, брони, отчёты<br/>оркестратор саги<br/>retry+jitter, circuit breaker"]
+        TDB[("ticket-db primary :5543<br/>bookings PARTITION BY RANGE<br/>+ outbox, processed_events")]
+        TDBR[("ticket-db-replica :5553<br/>hot standby")]
+        TS -->|"запись"| TDB
+        TDB -->|"WAL streaming"| TDBR
+        TS -.->|"read-only"| TDBR
+    end
+
+    REDIS[("Redis :6379<br/>movies, seatmap,<br/>read-your-writes")]
+
+    subgraph COL_S["seat-service :8082"]
+        direction TB
+        SS["<b>seat-service</b><br/>hold: SELECT ... FOR UPDATE<br/>job истечения удержаний<br/>карта мест"]
+        SDB[("seat-db primary :5544<br/>show_seats UNIQUE(show_id, seat_id)<br/>+ outbox, processed_events")]
+        SDBR[("seat-db-replica :5554<br/>hot standby")]
+        SS -->|"запись"| SDB
+        SDB -->|"WAL streaming"| SDBR
+        SS -.->|"read-only"| SDBR
+    end
+
+    subgraph COL_P["payment-service :8083"]
+        direction TB
+        PS["<b>payment-service</b><br/>оплата (имитация)<br/>возвраты"]
+        PDB[("payment-db :5545<br/>payments UNIQUE(booking_id)<br/>+ outbox, processed_events")]
+        PS --> PDB
+    end
+
+    subgraph COL_N["notification-service :8084 (x1..2)"]
+        direction TB
+        NS["<b>notification-service</b><br/>лента уведомлений"]
+        NDB[("notification-db :5436<br/>notifications<br/>+ processed_events")]
+        NS --> NDB
+    end
+
+    subgraph KAFKA["Kafka KRaft: kafka-1, kafka-2, kafka-3 | 3 партиции, RF=3, min.insync.replicas=2, acks=all"]
+        direction LR
+        CE{{"catalog-events<br/>key=showId / movieId"}}
+        BE{{"booking-events<br/>key=bookingId"}}
+        SE{{"seat-events<br/>key=bookingId"}}
+        PE{{"payment-events<br/>key=bookingId"}}
+        DLT{{"*.DLT<br/>dead letter topics"}}
+    end
+
+    client ==>|"HTTP"| TS
+    client ==>|"HTTP: карта мест"| SS
+    TS ==>|"POST /holds (sync)"| SS
+    TS --- REDIS
+    SS --- REDIS
+
+    TDB -.->|"outbox relay"| BE
+    TDB -.->|"outbox relay"| CE
+    SDB -.->|"outbox relay"| SE
+    PDB -.->|"outbox relay"| PE
+
+    BE -.->|"BookingCreated / Cancelled"| PS
+    BE -.->|"BookingConfirmed / Cancelled"| SS
+    BE -.->|"все"| NS
+    PE -.->|"PaymentSucceeded / Failed"| TS
+    PE -.-> NS
+    SE -.->|"SeatHoldExpired /<br/>AllocationFailed"| TS
+    SE -.-> NS
+    CE -.->|"ShowCreated"| SS
+    BE -.->|"4 повтора исчерпаны<br/>или ядовитое сообщение"| DLT
