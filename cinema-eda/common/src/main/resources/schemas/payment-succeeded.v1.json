@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PaymentSucceeded v1",
+  "description": "Оплата прошла.",
+  "type": "object",
+  "required": [
+    "paymentId",
+    "bookingId",
+    "userId",
+    "amount"
+  ],
+  "properties": {
+    "paymentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "bookingId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "userId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ShowCreated v1",
+  "description": "Создан сеанс - seat-service создаёт для него места. Ключ Kafka = showId.",
+  "type": "object",
+  "required": [
+    "showId",
+    "movieId",
+    "hallId",
+    "startsAt",
+    "rows",
+    "seatsPerRow"
+  ],
+  "properties": {
+    "showId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "movieId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "hallId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "startsAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 26
+    },
+    "seatsPerRow": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99
+    }
+  }
+}

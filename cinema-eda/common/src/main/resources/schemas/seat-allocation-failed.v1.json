@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SeatAllocationFailed v1",
+  "description": "Не удалось продать место по подтверждённой брони (место уже занято другим).",
+  "type": "object",
+  "required": [
+    "bookingId",
+    "userId",
+    "showId",
+    "seat",
+    "reason"
+  ],
+  "properties": {
+    "bookingId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "userId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "showId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "seat": {
+      "type": "string",
+      "pattern": "^[A-Z][0-9]{1,2}$",
+      "description": "Место: ряд (буква) + номер, например A5"
+    },
+    "reason": {
+      "type": "string"
+    }
+  }
+}

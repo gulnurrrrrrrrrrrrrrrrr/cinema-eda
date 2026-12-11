@@ -1,0 +1,61 @@
+# Общие настройки всех сервисов (подключается через spring.config.import: classpath:common.yml)
+spring:
+  jackson:
+    default-property-inclusion: non_null
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none          # схема создаётся миграциями Flyway (db/migration)
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:kafka-1:9092,kafka-2:9092,kafka-3:9092}
+    producer:
+      acks: all               # запись подтверждена всеми in-sync репликами (min.insync.replicas=2)
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 15000
+    consumer:
+      auto-offset-reset: earliest
+      properties:
+        session.timeout.ms: 10000
+        heartbeat.interval.ms: 3000
+    listener:
+      concurrency: 1          # 1 поток на экземпляр; масштабирование = больше экземпляров (rebalance)
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: 6379
+      timeout: 500ms
+      connect-timeout: 500ms
+
+kafka:
+  topics:
+    partitions: ${KAFKA_PARTITIONS:3}
+    replicas: ${KAFKA_REPLICAS:3}
+    min-insync: ${KAFKA_MIN_INSYNC:2}
+
+management:
+  endpoints:
+    web:
+      base-path: /            # GET /health
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+      status:
+        order: DOWN, OUT_OF_SERVICE, DEGRADED, UP, UNKNOWN
+        http-mapping:
+          DEGRADED: 200       # деградация != отказ: сервис отвечает, но часть функций ограничена
+  health:
+    redis:
+      enabled: false          # вместо стандартного используем индикатор "cache" (DEGRADED, а не DOWN)
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [cid=%X{correlationId:--}] %-28.28logger{0} : %msg%n"
+  level:
+    org.apache.kafka: WARN
+    org.springframework.kafka: WARN
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: ERROR

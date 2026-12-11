@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BookingCreated v2",
+  "description": "v2 = v1 + НЕОБЯЗАТЕЛЬНОЕ поле channel (канал продажи). Совместимо в обе стороны: старые консьюмеры его игнорируют, новые консьюмеры читают v1 без него.",
+  "type": "object",
+  "required": [
+    "bookingId",
+    "userId",
+    "showId",
+    "seat",
+    "amount",
+    "holdExpiresAt"
+  ],
+  "properties": {
+    "bookingId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "userId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "showId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "seat": {
+      "type": "string",
+      "pattern": "^[A-Z][0-9]{1,2}$",
+      "description": "Место: ряд (буква) + номер, например A5"
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0
+    },
+    "holdExpiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "WEB",
+        "MOBILE",
+        "BOX_OFFICE"
+      ],
+      "description": "Добавлено в v2, необязательное"
+    }
+  }
+}

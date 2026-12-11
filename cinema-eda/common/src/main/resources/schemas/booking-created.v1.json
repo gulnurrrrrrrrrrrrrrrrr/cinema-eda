@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BookingCreated v1",
+  "description": "Бронь создана, место удерживается, ожидается оплата. Ключ Kafka = bookingId.",
+  "type": "object",
+  "required": [
+    "bookingId",
+    "userId",
+    "showId",
+    "seat",
+    "amount",
+    "holdExpiresAt"
+  ],
+  "properties": {
+    "bookingId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "userId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "showId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "seat": {
+      "type": "string",
+      "pattern": "^[A-Z][0-9]{1,2}$",
+      "description": "Место: ряд (буква) + номер, например A5"
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0
+    },
+    "holdExpiresAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

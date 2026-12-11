@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MovieCreated v1",
+  "description": "Добавлен фильм - инвалидируется кэш списка фильмов. Ключ Kafka = movieId.",
+  "type": "object",
+  "required": [
+    "movieId",
+    "title"
+  ],
+  "properties": {
+    "movieId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BookingCancelled v1",
+  "description": "Бронь отменена (компенсация саги): освободить место, вернуть деньги, если списаны.",
+  "type": "object",
+  "required": [
+    "bookingId",
+    "userId",
+    "showId",
+    "seat",
+    "reason"
+  ],
+  "properties": {
+    "bookingId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "userId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "showId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "seat": {
+      "type": "string",
+      "pattern": "^[A-Z][0-9]{1,2}$",
+      "description": "Место: ряд (буква) + номер, например A5"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "PAYMENT_FAILED",
+        "HOLD_EXPIRED",
+        "SEAT_UNAVAILABLE"
+      ]
+    }
+  }
+}
