@@ -3,25 +3,24 @@
     ОЖИДАНИЕ: каждая попытка обрывается по таймауту 2 с, 3 попытки с паузами ~200 мс и ~400 мс (+jitter),
               итог 503 примерно за 6-7 с вместо бесконечного ожидания; затем circuit breaker OPEN -> 503 сразу.
               Удержание, которое seat-service всё же сделал после таймаута, снимется задачей истечения (самовосстановление).
-    попытка 1: HTTP 503 за 6730 мс -> seat-service не ответил после 3 попыток: SocketTimeoutException: Read timed out
-    попытка 2: HTTP 503 за 4827 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
-    попытка 3: HTTP 503 за 79 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
+    попытка 1: HTTP 503 за 6540 мс -> seat-service не ответил после 3 попыток: SocketTimeoutException: Read timed out
+    попытка 2: HTTP 503 за 4480 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
+    попытка 3: HTTP 503 за 95 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
   [PASS] медленный seat-service -> 503: ожидалось '503', фактически '503'
-  [PASS] после размыкания цепи ответ быстрый: последний 503 < 500 мс (фактически 79 мс)
+  [PASS] после размыкания цепи ответ быстрый: последний 503 < 500 мс (фактически 95 мс)
   [PASS] circuit breaker: ожидалось 'OPEN', фактически 'OPEN'
 
 --- Логи ticket-service: экспоненциальная задержка с jitter
-    ticket-service  | 10:47:01.687 WARN  [cid=slow-1] SeatClient                   : Retry #1 вызова seat-service через 265 мс (с jitter): org.springframework.web.client.RestClientException:
-    ticket-service  | 10:47:03.961 WARN  [cid=slow-1] SeatClient                   : Retry #2 вызова seat-service через 272 мс (с jitter): org.springframework.web.client.RestClientException:
-    ticket-service  | 10:47:08.968 WARN  [cid=slow-2] SeatClient                   : Retry #1 вызова seat-service через 272 мс (с jitter): org.springframework.web.client.RestClientException:
-    ticket-service  | 10:47:11.253 WARN  [cid=slow-2] SeatClient                   : Circuit breaker seat-service: State transition from CLOSED to OPEN
-    ticket-service  | 10:47:11.253 WARN  [cid=slow-2] SeatClient                   : Retry #2 вызова seat-service через 425 мс (с jitter): org.springframework.web.client.RestClientException:
+    ticket-service  | 11:25:58.092 WARN  [cid=kill-service-1] SeatClient                   : Retry #1 вызова seat-service через 225 мс (с jitter): org.springframework.web.client.ResourceAcce
+    ticket-service  | 11:25:58.321 WARN  [cid=kill-service-1] SeatClient                   : Retry #2 вызова seat-service через 234 мс (с jitter): org.springframework.web.client.ResourceAcce
+    ticket-service  | 11:25:58.852 WARN  [cid=kill-service-2] SeatClient                   : Retry #1 вызова seat-service через 102 мс (с jitter): org.springframework.web.client.ResourceAcce
+    ticket-service  | 11:25:58.959 WARN  [cid=kill-service-2] SeatClient                   : Circuit breaker seat-service: State transition from CLOSED to OPEN
+    ticket-service  | 11:25:58.959 WARN  [cid=kill-service-2] SeatClient                   : Retry #2 вызова seat-service через 405 мс (с jitter): org.springframework.web.client.ResourceAcce
+    ticket-service  | 11:26:22.034 WARN  [cid=recovered-1] SeatClient                   : Circuit breaker seat-service: State transition from OPEN to HALF_OPEN
 
 --- Осиротевшие удержания (seat-service выполнил hold после таймаута клиента):
-    A1|HELD|2026-12-11 10:50:56.763096+00
-    A2|HELD|2026-12-11 10:51:02.247738+00
-    A4|HELD|2026-12-11 10:52:02.679199+00
-    A5|HELD|2026-12-11 10:52:09.973419+00
+    A1|HELD|2026-12-11 11:31:26.712214+00
+    A2|HELD|2026-12-11 11:31:33.781733+00
     -> бронь для них не создана; задача истечения освободит их по hold_expires_at
 
 --- Убираем задержку, ждём HALF_OPEN

@@ -12,7 +12,7 @@ info "Защита: seat-service, READ COMMITTED + SELECT ... FOR UPDATE на с
 
 seq 1 "$N" | xargs -P "$N" -I{} sh -c \
   "curl -s -o $TMP/body_{} -w '%{http_code}' -X POST $TICKET/bookings -H 'Content-Type: application/json' \
-   -H 'X-Correlation-Id: race-{}' -d '{\"userId\":\$((1000 + {})),\"showId\":$SHOW,\"seat\":\"$SEAT_LABEL\"}' > $TMP/code_{}"
+   -H 'X-Correlation-Id: race-{}' -d '{\"userId\":'\$((1000 + {}))',\"showId\":$SHOW,\"seat\":\"$SEAT_LABEL\"}' > $TMP/code_{}"
 
 OK=$(cat "$TMP"/code_* | grep -o '201' | wc -l | tr -d ' ')
 CONFLICT=$(cat "$TMP"/code_* | grep -o '409' | wc -l | tr -d ' ')

@@ -8,16 +8,16 @@
 --- Ждём исчерпания повторов (~30 с)...
 
 --- Логи notification-service: попытки с растущей задержкой
-    notification-service  | 10:48:46.575 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 1 обработки booking-events-2@9 не удалась: PSQLExcep
-    notification-service  | 10:48:50.586 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 1 обработки payment-events-2@4 не удалась: UnknownHo
-    notification-service  | 10:48:54.594 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 2 обработки booking-events-2@9 не удалась: UnknownHo
-    notification-service  | 10:48:59.604 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 2 обработки payment-events-2@4 не удалась: UnknownHo
-    notification-service  | 10:49:04.612 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 3 обработки booking-events-2@9 не удалась: UnknownHo
-    notification-service  | 10:49:11.625 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 3 обработки payment-events-2@4 не удалась: UnknownHo
+    notification-service  | 11:27:31.981 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 1 обработки booking-events-1@4 не удалась: PSQLExcep
+    notification-service  | 11:27:36.002 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 1 обработки payment-events-1@2 не удалась: UnknownHo
+    notification-service  | 11:27:40.010 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 2 обработки booking-events-1@4 не удалась: UnknownHo
+    notification-service  | 11:27:45.018 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 2 обработки payment-events-1@2 не удалась: UnknownHo
+    notification-service  | 11:27:50.026 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 3 обработки booking-events-1@4 не удалась: UnknownHo
+    notification-service  | 11:27:57.038 WARN  [cid=dlq-retry] KafkaInfraConfig             : Попытка 3 обработки payment-events-1@2 не удалась: UnknownHo
   [PASS] сообщение попало в DLQ: ожидалось '1', фактически '1'
 
 --- GET /admin/dlq/booking-events.DLT (последнее сообщение):
-    key=bf31ad1b-7513-4407-98f1-10564f327432 group=notification-service
+    key=f8c93b26-9df9-4bb0-b80c-98ed1b1482e9 group=notification-service
     error=Listener method 'public void com.cinema.notification.NotificationListener.on(java.lang.String)' threw exception; Could not open JPA EntityManager for 
 
 --- Восстанавливаем БД и делаем replay

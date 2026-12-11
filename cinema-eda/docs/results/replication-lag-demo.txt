@@ -3,12 +3,12 @@
     ОЖИДАНИЕ: пока реплика отстаёт, чтение с реплики (eventual) НЕ видит новую бронь,
               а read-your-writes (primary для автора записи) видит сразу; после догонки реплика видит тоже.
     Воспроизведение WAL на реплике приостановлено (pg_wal_replay_pause)
-    Создана бронь 8eb70883-d071-402d-b6b0-b3957e67a9c6 пользователя 4242
+    Создана бронь 8a7930b5-5c93-4db6-8e54-513a2177ddf5 пользователя 4242
 
 --- Состояние репликации (GET /admin/replication):
-    primary: state=streaming sent=0/6153EC8 replay=0/614EBF8 lag_bytes=21200
-    replica: {'is_replica': True, 'replay_paused': True, 'replay_lsn': '0/614EBF8', 'since_last_replayed_tx': '00:00:04.259514'}
-  [PASS] реплика отстаёт: lag > 0 байт (фактически 21200)
+    primary: state=streaming sent=0/6128D48 replay=0/6123A10 lag_bytes=21304
+    replica: {'is_replica': True, 'replay_paused': True, 'replay_lsn': '0/6123A10', 'since_last_replayed_tx': '00:00:16.18823'}
+  [PASS] реплика отстаёт: lag > 0 байт (фактически 21304)
   [PASS] чтение с реплики (consistency=eventual) видит новую бронь: ожидалось 'False', фактически 'False'
   [PASS] read-your-writes (consistency=auto -> primary) видит новую бронь: ожидалось 'True', фактически 'True'
     X-Read-From: primary

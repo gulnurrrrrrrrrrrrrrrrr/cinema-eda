@@ -6,23 +6,22 @@
               после восстановления: через 10 с HALF_OPEN -> успешные вызовы -> CLOSED.
 
 --- seat-service остановлен. Бронируем 4 раза:
-    попытка 1: HTTP 503 за 4294 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
-    попытка 2: HTTP 503 за 108 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
-    попытка 3: HTTP 503 за 96 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
-    попытка 4: HTTP 503 за 95 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
+    попытка 1: HTTP 503 за 4567 мс -> seat-service не ответил после 3 попыток: UnknownHostException: seat-service
+    попытка 2: HTTP 503 за 609 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
+    попытка 3: HTTP 503 за 108 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
+    попытка 4: HTTP 503 за 92 мс -> seat-service временно недоступен (circuit breaker OPEN), повторите позже
   [PASS] бронирование при недоступном seat-service: ожидалось '503', фактически '503'
-    circuit breaker: {"bufferedCalls":2,"failedCalls":1,"state":"OPEN","notPermittedCalls":4,"failureRate":50.0}
+    circuit breaker: {"failureRate":50.0,"bufferedCalls":10,"failedCalls":5,"state":"OPEN","notPermittedCalls":3}
   [PASS] состояние circuit breaker: ожидалось 'OPEN', фактически 'OPEN'
   [PASS] общий статус /health ticket-service: ожидалось 'DEGRADED', фактически 'DEGRADED'
   [PASS] каталог продолжает работать (GET /movies): ожидалось '200', фактически '200'
 
 --- Логи ticket-service (retry и circuit breaker):
-    ticket-service  | 10:47:08.968 WARN  [cid=slow-2] SeatClient                   : Retry #1 вызова seat-service через 272 мс (с jitter): org.springframework.web.client.RestClient
-    ticket-service  | 10:47:11.253 WARN  [cid=slow-2] SeatClient                   : Circuit breaker seat-service: State transition from CLOSED to OPEN
-    ticket-service  | 10:47:11.253 WARN  [cid=slow-2] SeatClient                   : Retry #2 вызова seat-service через 425 мс (с jitter): org.springframework.web.client.RestClient
-    ticket-service  | 10:47:25.218 WARN  [cid=slow-recovered] SeatClient                   : Circuit breaker seat-service: State transition from OPEN to HALF_OPEN
-    ticket-service  | 10:47:35.790 WARN  [cid=kill-service-1] SeatClient                   : Circuit breaker seat-service: State transition from HALF_OPEN to OPEN
-    ticket-service  | 10:47:35.791 WARN  [cid=kill-service-1] SeatClient                   : Retry #1 вызова seat-service через 190 мс (с jitter): org.springframework.web.client.Re
+    ticket-service  | 11:25:58.092 WARN  [cid=kill-service-1] SeatClient                   : Retry #1 вызова seat-service через 225 мс (с jitter): org.springframework.web.client.Re
+    ticket-service  | 11:25:58.321 WARN  [cid=kill-service-1] SeatClient                   : Retry #2 вызова seat-service через 234 мс (с jitter): org.springframework.web.client.Re
+    ticket-service  | 11:25:58.852 WARN  [cid=kill-service-2] SeatClient                   : Retry #1 вызова seat-service через 102 мс (с jitter): org.springframework.web.client.Re
+    ticket-service  | 11:25:58.959 WARN  [cid=kill-service-2] SeatClient                   : Circuit breaker seat-service: State transition from CLOSED to OPEN
+    ticket-service  | 11:25:58.959 WARN  [cid=kill-service-2] SeatClient                   : Retry #2 вызова seat-service через 405 мс (с jitter): org.springframework.web.client.Re
 
 --- Запускаем seat-service и ждём окончания OPEN-периода (10 с)
   [PASS] первая бронь после восстановления (HALF_OPEN пропускает пробный вызов): ожидалось '201', фактически '201'

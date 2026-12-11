@@ -59,6 +59,9 @@ services:
       KAFKA_NODE_ID: 1
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-1:9092
     healthcheck: *kafka-health
+    networks:
+      default:
+        ipv4_address: 172.30.250.11   # статический IP: после рестарта брокер не "меняется адресом" с соседом
 
   kafka-2:
     image: apache/kafka:3.8.0
@@ -68,6 +71,9 @@ services:
       KAFKA_NODE_ID: 2
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-2:9092
     healthcheck: *kafka-health
+    networks:
+      default:
+        ipv4_address: 172.30.250.12   # статический IP: после рестарта брокер не "меняется адресом" с соседом
 
   kafka-3:
     image: apache/kafka:3.8.0
@@ -77,6 +83,9 @@ services:
       KAFKA_NODE_ID: 3
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-3:9092
     healthcheck: *kafka-health
+    networks:
+      default:
+        ipv4_address: 172.30.250.13   # статический IP: после рестарта брокер не "меняется адресом" с соседом
 
   # ================= Redis: кэш (seat map, список фильмов) + флаги read-your-writes =================
   redis:
@@ -281,6 +290,14 @@ services:
     healthcheck:
       <<: *service-health
       test: ["CMD-SHELL", "curl -fs http://localhost:8084/health > /dev/null"]
+
+# Своя подсеть, чтобы закрепить IP брокеров Kafka. Без этого после остановки всех брокеров Docker может
+# раздать им адреса в другом порядке, а клиенты Kafka держат закэшированный адрес узла и попадают не в тот брокер.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.250.0/24
 
 volumes:
   notification-db-data:

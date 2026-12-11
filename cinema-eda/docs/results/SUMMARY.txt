@@ -1,0 +1,16 @@
+
+===== Сводка =====
+demo-flow                    ИТОГ: PASS=13 FAIL=0
+concurrency-test             ИТОГ: PASS=7 FAIL=0
+schema-evolution-test        ИТОГ: PASS=6 FAIL=0
+failure-duplicate-message    ИТОГ: PASS=4 FAIL=0
+failure-kill-consumer        ИТОГ: PASS=4 FAIL=0
+failure-kill-service         ИТОГ: PASS=7 FAIL=0
+failure-slow-service         ИТОГ: PASS=4 FAIL=0
+failure-replica-down         ИТОГ: PASS=7 FAIL=0
+failure-redis-down           ИТОГ: PASS=8 FAIL=0
+dlq-demo                     ИТОГ: PASS=6 FAIL=0
+rebalance-demo               ИТОГ: PASS=4 FAIL=0
+replication-lag-demo         ИТОГ: PASS=5 FAIL=0
+failure-kafka-down           ИТОГ: PASS=7 FAIL=0
+explain                      ИТОГ: (вывод сохранён)

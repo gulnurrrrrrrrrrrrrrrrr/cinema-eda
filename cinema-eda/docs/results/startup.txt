@@ -1,0 +1,16 @@
+docker compose up --build -d  ->  docker compose ps
+NAME                   STATUS
+kafka-1                Up 40 seconds (healthy)
+kafka-2                Up 40 seconds (healthy)
+kafka-3                Up 39 seconds (healthy)
+notification-db        Up 40 seconds (healthy)
+notification-service   Up 32 seconds (healthy)
+payment-db             Up 39 seconds (healthy)
+payment-service        Up 31 seconds (healthy)
+redis                  Up 39 seconds (healthy)
+seat-db                Up 40 seconds (healthy)
+seat-db-replica        Up 34 seconds (healthy)
+seat-service           Up 31 seconds (healthy)
+ticket-db              Up 39 seconds (healthy)
+ticket-db-replica      Up 33 seconds (healthy)
+ticket-service         Up 31 seconds (healthy)

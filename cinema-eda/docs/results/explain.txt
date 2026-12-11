@@ -2,7 +2,7 @@
 ================ Объём данных ================
     movies|60
     shows|2700
-    bookings|108036
+    bookings|108022
     show_seats|270000
 
 --- Распределение броней по секциям (PARTITION BY RANGE created_at, по месяцам):
@@ -10,55 +10,55 @@
     bookings_2026_09|26884
     bookings_2026_10|27916
     bookings_2026_11|27031
-    bookings_2026_12|6179
+    bookings_2026_12|6165
 
 ================ 1. Брони пользователя (GET /users/{id}/bookings): индекс idx_bookings_user_created ================
                                                                      QUERY PLAN                                                                      
 -----------------------------------------------------------------------------------------------------------------------------------------------------
- Limit (actual time=0.665..0.671 rows=20 loops=1)
+ Limit (actual time=0.294..0.297 rows=20 loops=1)
    Buffers: shared hit=36
-   ->  Sort (actual time=0.663..0.668 rows=20 loops=1)
+   ->  Sort (actual time=0.293..0.295 rows=20 loops=1)
          Sort Key: bookings.created_at DESC
          Sort Method: quicksort  Memory: 26kB
          Buffers: shared hit=36
-         ->  Append (actual time=0.069..0.619 rows=20 loops=1)
+         ->  Append (actual time=0.048..0.271 rows=20 loops=1)
                Buffers: shared hit=33
-               ->  Seq Scan on bookings_2026_06 bookings_1 (actual time=0.003..0.003 rows=0 loops=1)
+               ->  Seq Scan on bookings_2026_06 bookings_1 (actual time=0.002..0.003 rows=0 loops=1)
                      Filter: (user_id = 42)
                ->  Seq Scan on bookings_2026_07 bookings_2 (actual time=0.001..0.001 rows=0 loops=1)
                      Filter: (user_id = 42)
-               ->  Bitmap Heap Scan on bookings_2026_08 bookings_3 (actual time=0.065..0.065 rows=1 loops=1)
+               ->  Bitmap Heap Scan on bookings_2026_08 bookings_3 (actual time=0.044..0.044 rows=1 loops=1)
                      Recheck Cond: (user_id = 42)
                      Heap Blocks: exact=1
                      Buffers: shared hit=6
-                     ->  Bitmap Index Scan on bookings_2026_08_user_id_created_at_idx (actual time=0.046..0.046 rows=1 loops=1)
+                     ->  Bitmap Index Scan on bookings_2026_08_user_id_created_at_idx (actual time=0.037..0.037 rows=1 loops=1)
                            Index Cond: (user_id = 42)
                            Buffers: shared hit=5
-               ->  Bitmap Heap Scan on bookings_2026_09 bookings_4 (actual time=0.069..0.228 rows=5 loops=1)
+               ->  Bitmap Heap Scan on bookings_2026_09 bookings_4 (actual time=0.031..0.057 rows=5 loops=1)
                      Recheck Cond: (user_id = 42)
                      Heap Blocks: exact=5
                      Buffers: shared hit=7
-                     ->  Bitmap Index Scan on bookings_2026_09_user_id_created_at_idx (actual time=0.034..0.034 rows=5 loops=1)
+                     ->  Bitmap Index Scan on bookings_2026_09_user_id_created_at_idx (actual time=0.020..0.020 rows=5 loops=1)
                            Index Cond: (user_id = 42)
                            Buffers: shared hit=2
-               ->  Bitmap Heap Scan on bookings_2026_10 bookings_5 (actual time=0.098..0.164 rows=7 loops=1)
+               ->  Bitmap Heap Scan on bookings_2026_10 bookings_5 (actual time=0.021..0.064 rows=7 loops=1)
                      Recheck Cond: (user_id = 42)
                      Heap Blocks: exact=7
                      Buffers: shared hit=9
-                     ->  Bitmap Index Scan on bookings_2026_10_user_id_created_at_idx (actual time=0.076..0.076 rows=7 loops=1)
+                     ->  Bitmap Index Scan on bookings_2026_10_user_id_created_at_idx (actual time=0.015..0.015 rows=7 loops=1)
                            Index Cond: (user_id = 42)
                            Buffers: shared hit=2
-               ->  Bitmap Heap Scan on bookings_2026_11 bookings_6 (actual time=0.066..0.114 rows=7 loops=1)
+               ->  Bitmap Heap Scan on bookings_2026_11 bookings_6 (actual time=0.021..0.074 rows=7 loops=1)
                      Recheck Cond: (user_id = 42)
                      Heap Blocks: exact=7
                      Buffers: shared hit=9
-                     ->  Bitmap Index Scan on bookings_2026_11_user_id_created_at_idx (actual time=0.059..0.059 rows=7 loops=1)
+                     ->  Bitmap Index Scan on bookings_2026_11_user_id_created_at_idx (actual time=0.016..0.016 rows=7 loops=1)
                            Index Cond: (user_id = 42)
                            Buffers: shared hit=2
-               ->  Index Scan using bookings_2026_12_user_id_created_at_idx on bookings_2026_12 bookings_7 (actual time=0.017..0.017 rows=0 loops=1)
+               ->  Index Scan using bookings_2026_12_user_id_created_at_idx on bookings_2026_12 bookings_7 (actual time=0.012..0.012 rows=0 loops=1)
                      Index Cond: (user_id = 42)
                      Buffers: shared hit=2
-               ->  Seq Scan on bookings_2027_01 bookings_8 (actual time=0.003..0.003 rows=0 loops=1)
+               ->  Seq Scan on bookings_2027_01 bookings_8 (actual time=0.002..0.002 rows=0 loops=1)
                      Filter: (user_id = 42)
                ->  Seq Scan on bookings_2027_02 bookings_9 (actual time=0.001..0.001 rows=0 loops=1)
                      Filter: (user_id = 42)
@@ -66,146 +66,146 @@
                      Filter: (user_id = 42)
                ->  Seq Scan on bookings_2027_04 bookings_11 (actual time=0.001..0.001 rows=0 loops=1)
                      Filter: (user_id = 42)
-               ->  Seq Scan on bookings_2027_05 bookings_12 (actual time=0.001..0.001 rows=0 loops=1)
+               ->  Seq Scan on bookings_2027_05 bookings_12 (actual time=0.000..0.000 rows=0 loops=1)
                      Filter: (user_id = 42)
                ->  Seq Scan on bookings_2027_06 bookings_13 (actual time=0.001..0.001 rows=0 loops=1)
                      Filter: (user_id = 42)
-               ->  Seq Scan on bookings_default bookings_14 (actual time=0.006..0.006 rows=0 loops=1)
+               ->  Seq Scan on bookings_default bookings_14 (actual time=0.005..0.005 rows=0 loops=1)
                      Filter: (user_id = 42)
  Planning:
    Buffers: shared hit=1456
- Planning Time: 2.909 ms
- Execution Time: 0.768 ms
+ Planning Time: 2.558 ms
+ Execution Time: 0.392 ms
 (61 rows)
 
 
 ================ 2. Выручка по кинотеатрам за прошлый месяц: partition pruning (читается 1 секция из 14) ================
                                                                                                       QUERY PLAN                                                                                                       
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- HashAggregate (actual time=22.769..22.775 rows=5 loops=1)
+ HashAggregate (actual time=16.843..16.849 rows=5 loops=1)
    Group Key: c.name
    Batches: 1  Memory Usage: 24kB
    Buffers: shared hit=432
-   ->  Hash Join (actual time=0.476..19.171 rows=25642 loops=1)
+   ->  Hash Join (actual time=0.478..13.542 rows=25642 loops=1)
          Hash Cond: (h.cinema_id = c.id)
          Buffers: shared hit=432
-         ->  Hash Join (actual time=0.452..16.739 rows=25642 loops=1)
+         ->  Hash Join (actual time=0.456..11.178 rows=25642 loops=1)
                Hash Cond: (s.hall_id = h.id)
                Buffers: shared hit=431
-               ->  Hash Join (actual time=0.434..14.140 rows=25642 loops=1)
+               ->  Hash Join (actual time=0.439..8.626 rows=25642 loops=1)
                      Hash Cond: (b.show_id = s.id)
                      Buffers: shared hit=430
-                     ->  Seq Scan on bookings_2026_11 b (actual time=0.018..10.776 rows=25642 loops=1)
+                     ->  Seq Scan on bookings_2026_11 b (actual time=0.029..5.305 rows=25642 loops=1)
                            Filter: ((created_at >= '2026-11-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-12-01 00:00:00+00'::timestamp with time zone) AND ((status)::text = 'CONFIRMED'::text))
                            Rows Removed by Filter: 1389
                            Buffers: shared hit=407
-                     ->  Hash (actual time=0.398..0.399 rows=2700 loops=1)
+                     ->  Hash (actual time=0.390..0.391 rows=2700 loops=1)
                            Buckets: 4096  Batches: 1  Memory Usage: 159kB
                            Buffers: shared hit=23
-                           ->  Seq Scan on shows s (actual time=0.004..0.175 rows=2700 loops=1)
+                           ->  Seq Scan on shows s (actual time=0.005..0.166 rows=2700 loops=1)
                                  Buffers: shared hit=23
                ->  Hash (actual time=0.006..0.007 rows=20 loops=1)
                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
                      Buffers: shared hit=1
-                     ->  Seq Scan on halls h (actual time=0.002..0.003 rows=20 loops=1)
+                     ->  Seq Scan on halls h (actual time=0.001..0.003 rows=20 loops=1)
                            Buffers: shared hit=1
-         ->  Hash (actual time=0.010..0.011 rows=5 loops=1)
+         ->  Hash (actual time=0.009..0.010 rows=5 loops=1)
                Buckets: 1024  Batches: 1  Memory Usage: 9kB
                Buffers: shared hit=1
-               ->  Seq Scan on cinemas c (actual time=0.004..0.005 rows=5 loops=1)
+               ->  Seq Scan on cinemas c (actual time=0.003..0.004 rows=5 loops=1)
                      Buffers: shared hit=1
  Planning:
    Buffers: shared hit=620
- Planning Time: 1.645 ms
- Execution Time: 22.857 ms
+ Planning Time: 1.243 ms
+ Execution Time: 16.925 ms
 (36 rows)
 
 
 ================ 3. Тот же отчёт БЕЗ фильтра по дате: сканируются все секции (для сравнения) ================
                                                        QUERY PLAN                                                       
 ------------------------------------------------------------------------------------------------------------------------
- Finalize Aggregate (actual time=17.596..19.484 rows=1 loops=1)
-   Buffers: shared hit=1627
-   ->  Gather (actual time=17.585..19.473 rows=3 loops=1)
+ Finalize Aggregate (actual time=11.184..13.469 rows=1 loops=1)
+   Buffers: shared hit=1625
+   ->  Gather (actual time=11.085..13.458 rows=3 loops=1)
          Workers Planned: 2
          Workers Launched: 2
-         Buffers: shared hit=1627
-         ->  Partial Aggregate (actual time=14.865..14.870 rows=1 loops=3)
-               Buffers: shared hit=1627
-               ->  Parallel Append (actual time=0.032..12.422 rows=34171 loops=3)
-                     Buffers: shared hit=1627
-                     ->  Seq Scan on bookings_2026_06 bookings_1 (actual time=0.010..0.010 rows=0 loops=1)
+         Buffers: shared hit=1625
+         ->  Partial Aggregate (actual time=8.755..8.759 rows=1 loops=3)
+               Buffers: shared hit=1625
+               ->  Parallel Append (actual time=0.024..6.377 rows=34167 loops=3)
+                     Buffers: shared hit=1625
+                     ->  Seq Scan on bookings_2026_06 bookings_1 (actual time=0.025..0.025 rows=0 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
-                     ->  Seq Scan on bookings_2026_07 bookings_2 (actual time=0.010..0.010 rows=0 loops=1)
+                     ->  Seq Scan on bookings_2026_07 bookings_2 (actual time=0.008..0.008 rows=0 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
                      ->  Seq Scan on bookings_2027_01 bookings_8 (actual time=0.003..0.003 rows=0 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
                      ->  Seq Scan on bookings_2027_02 bookings_9 (actual time=0.003..0.003 rows=0 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
-                     ->  Seq Scan on bookings_2027_03 bookings_10 (actual time=0.003..0.003 rows=0 loops=1)
+                     ->  Seq Scan on bookings_2027_03 bookings_10 (actual time=0.004..0.004 rows=0 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
-                     ->  Seq Scan on bookings_2027_04 bookings_11 (actual time=0.002..0.003 rows=0 loops=1)
+                     ->  Seq Scan on bookings_2027_04 bookings_11 (actual time=0.002..0.002 rows=0 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
-                     ->  Seq Scan on bookings_2027_05 bookings_12 (actual time=0.004..0.005 rows=0 loops=1)
+                     ->  Seq Scan on bookings_2027_05 bookings_12 (actual time=0.002..0.002 rows=0 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
-                     ->  Seq Scan on bookings_2027_06 bookings_13 (actual time=0.004..0.005 rows=0 loops=1)
+                     ->  Seq Scan on bookings_2027_06 bookings_13 (actual time=0.003..0.003 rows=0 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
-                     ->  Seq Scan on bookings_default bookings_14 (actual time=0.002..0.003 rows=0 loops=1)
+                     ->  Seq Scan on bookings_default bookings_14 (actual time=0.004..0.004 rows=0 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
-                     ->  Parallel Seq Scan on bookings_2026_10 bookings_5 (actual time=0.026..9.475 rows=26484 loops=1)
+                     ->  Parallel Seq Scan on bookings_2026_10 bookings_5 (actual time=0.008..3.602 rows=26484 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
                            Rows Removed by Filter: 1432
                            Buffers: shared hit=420
-                     ->  Parallel Seq Scan on bookings_2026_11 bookings_6 (actual time=0.005..2.909 rows=25642 loops=1)
+                     ->  Parallel Seq Scan on bookings_2026_11 bookings_6 (actual time=0.005..3.185 rows=25642 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
                            Rows Removed by Filter: 1389
                            Buffers: shared hit=407
-                     ->  Parallel Seq Scan on bookings_2026_09 bookings_4 (actual time=0.009..3.295 rows=8502 loops=3)
+                     ->  Parallel Seq Scan on bookings_2026_09 bookings_4 (actual time=0.004..1.105 rows=8502 loops=3)
                            Filter: ((status)::text = 'CONFIRMED'::text)
                            Rows Removed by Filter: 460
                            Buffers: shared hit=404
-                     ->  Parallel Seq Scan on bookings_2026_08 bookings_3 (actual time=0.003..7.716 rows=19009 loops=1)
+                     ->  Parallel Seq Scan on bookings_2026_08 bookings_3 (actual time=0.003..2.903 rows=19009 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
                            Rows Removed by Filter: 1017
                            Buffers: shared hit=301
-                     ->  Parallel Seq Scan on bookings_2026_12 bookings_7 (actual time=0.019..2.003 rows=5873 loops=1)
+                     ->  Parallel Seq Scan on bookings_2026_12 bookings_7 (actual time=0.005..0.953 rows=5860 loops=1)
                            Filter: ((status)::text = 'CONFIRMED'::text)
-                           Rows Removed by Filter: 306
-                           Buffers: shared hit=95
+                           Rows Removed by Filter: 305
+                           Buffers: shared hit=93
  Planning:
    Buffers: shared hit=1343
- Planning Time: 2.291 ms
- Execution Time: 19.655 ms
+ Planning Time: 2.725 ms
+ Execution Time: 13.570 ms
 (52 rows)
 
 
 ================ 4. Топ фильмов за 7 дней: pruning + частичный покрывающий индекс idx_bookings_confirmed_created ================
                                                                                   QUERY PLAN                                                                                  
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Limit (actual time=2.563..2.567 rows=10 loops=1)
-   Buffers: shared hit=49
-   ->  Sort (actual time=2.561..2.565 rows=10 loops=1)
+ Limit (actual time=1.998..2.002 rows=10 loops=1)
+   Buffers: shared hit=46
+   ->  Sort (actual time=1.996..1.999 rows=10 loops=1)
          Sort Key: (sum(b.price)) DESC
          Sort Method: top-N heapsort  Memory: 26kB
-         Buffers: shared hit=49
-         ->  HashAggregate (actual time=2.491..2.502 rows=46 loops=1)
+         Buffers: shared hit=46
+         ->  HashAggregate (actual time=1.939..1.950 rows=46 loops=1)
                Group Key: m.title
                Batches: 1  Memory Usage: 48kB
-               Buffers: shared hit=46
-               ->  Hash Join (actual time=0.707..2.054 rows=2894 loops=1)
+               Buffers: shared hit=43
+               ->  Hash Join (actual time=0.476..1.538 rows=2881 loops=1)
                      Hash Cond: (s.movie_id = m.id)
-                     Buffers: shared hit=46
-                     ->  Hash Join (actual time=0.680..1.770 rows=2894 loops=1)
+                     Buffers: shared hit=43
+                     ->  Hash Join (actual time=0.447..1.252 rows=2881 loops=1)
                            Hash Cond: (b.show_id = s.id)
-                           Buffers: shared hit=45
-                           ->  Append (actual time=0.190..0.987 rows=2894 loops=1)
-                                 Buffers: shared hit=22
+                           Buffers: shared hit=42
+                           ->  Append (actual time=0.045..0.565 rows=2881 loops=1)
+                                 Buffers: shared hit=19
                                  Subplans Removed: 6
-                                 ->  Index Only Scan using bookings_2026_12_created_at_show_id_price_idx on bookings_2026_12 b_1 (actual time=0.189..0.829 rows=2894 loops=1)
+                                 ->  Index Only Scan using bookings_2026_12_created_at_show_id_price_idx on bookings_2026_12 b_1 (actual time=0.044..0.416 rows=2881 loops=1)
                                        Index Cond: (created_at >= (now() - '7 days'::interval))
-                                       Heap Fetches: 46
-                                       Buffers: shared hit=22
-                                 ->  Seq Scan on bookings_2027_01 b_2 (actual time=0.008..0.008 rows=0 loops=1)
+                                       Heap Fetches: 33
+                                       Buffers: shared hit=19
+                                 ->  Seq Scan on bookings_2027_01 b_2 (actual time=0.004..0.004 rows=0 loops=1)
                                        Filter: (((status)::text = 'CONFIRMED'::text) AND (created_at >= (now() - '7 days'::interval)))
                                  ->  Seq Scan on bookings_2027_02 b_3 (actual time=0.001..0.001 rows=0 loops=1)
                                        Filter: (((status)::text = 'CONFIRMED'::text) AND (created_at >= (now() - '7 days'::interval)))
@@ -213,53 +213,53 @@
                                        Filter: (((status)::text = 'CONFIRMED'::text) AND (created_at >= (now() - '7 days'::interval)))
                                  ->  Seq Scan on bookings_2027_04 b_5 (actual time=0.001..0.001 rows=0 loops=1)
                                        Filter: (((status)::text = 'CONFIRMED'::text) AND (created_at >= (now() - '7 days'::interval)))
-                                 ->  Seq Scan on bookings_2027_05 b_6 (actual time=0.003..0.003 rows=0 loops=1)
+                                 ->  Seq Scan on bookings_2027_05 b_6 (actual time=0.002..0.003 rows=0 loops=1)
                                        Filter: (((status)::text = 'CONFIRMED'::text) AND (created_at >= (now() - '7 days'::interval)))
                                  ->  Seq Scan on bookings_2027_06 b_7 (actual time=0.001..0.001 rows=0 loops=1)
                                        Filter: (((status)::text = 'CONFIRMED'::text) AND (created_at >= (now() - '7 days'::interval)))
                                  ->  Seq Scan on bookings_default b_8 (actual time=0.001..0.001 rows=0 loops=1)
                                        Filter: (((status)::text = 'CONFIRMED'::text) AND (created_at >= (now() - '7 days'::interval)))
-                           ->  Hash (actual time=0.449..0.449 rows=2700 loops=1)
+                           ->  Hash (actual time=0.384..0.384 rows=2700 loops=1)
                                  Buckets: 4096  Batches: 1  Memory Usage: 159kB
                                  Buffers: shared hit=23
-                                 ->  Seq Scan on shows s (actual time=0.007..0.207 rows=2700 loops=1)
+                                 ->  Seq Scan on shows s (actual time=0.002..0.165 rows=2700 loops=1)
                                        Buffers: shared hit=23
-                     ->  Hash (actual time=0.018..0.018 rows=60 loops=1)
+                     ->  Hash (actual time=0.019..0.019 rows=60 loops=1)
                            Buckets: 1024  Batches: 1  Memory Usage: 12kB
                            Buffers: shared hit=1
                            ->  Seq Scan on movies m (actual time=0.005..0.008 rows=60 loops=1)
                                  Buffers: shared hit=1
  Planning:
    Buffers: shared hit=1709
- Planning Time: 3.295 ms
- Execution Time: 2.683 ms
+ Planning Time: 3.202 ms
+ Execution Time: 2.112 ms
 (51 rows)
 
 
 ================ 5. Карта мест сеанса (seat-db): индекс uq_show_seat ================
                                        QUERY PLAN                                        
 -----------------------------------------------------------------------------------------
- Index Scan using uq_show_seat on show_seats (actual time=0.138..0.177 rows=100 loops=1)
+ Index Scan using uq_show_seat on show_seats (actual time=0.039..0.050 rows=100 loops=1)
    Index Cond: (show_id = 2500)
-   Buffers: shared hit=11 dirtied=1
+   Buffers: shared hit=8
  Planning:
-   Buffers: shared hit=184
- Planning Time: 0.315 ms
- Execution Time: 0.208 ms
+   Buffers: shared hit=179
+ Planning Time: 0.333 ms
+ Execution Time: 0.082 ms
 (7 rows)
 
 
 ================ 6. Задача истечения удержаний (seat-db): частичный индекс idx_show_seats_expiring ================
                                                QUERY PLAN                                               
 --------------------------------------------------------------------------------------------------------
- Limit (actual time=0.014..0.015 rows=0 loops=1)
+ Limit (actual time=0.008..0.008 rows=0 loops=1)
    Buffers: shared hit=1
-   ->  Index Scan using idx_show_seats_expiring on show_seats (actual time=0.013..0.013 rows=0 loops=1)
+   ->  Index Scan using idx_show_seats_expiring on show_seats (actual time=0.007..0.007 rows=0 loops=1)
          Index Cond: (hold_expires_at < now())
          Buffers: shared hit=1
  Planning:
-   Buffers: shared hit=184
- Planning Time: 0.635 ms
- Execution Time: 0.034 ms
+   Buffers: shared hit=182
+ Planning Time: 0.376 ms
+ Execution Time: 0.026 ms
 (9 rows)
 

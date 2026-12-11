@@ -10,9 +10,9 @@
 
 --- Lag группы payment-service (сообщения ждут в Kafka):
     GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
-    payment-service booking-events  2          7               7               0               -               -               -
-    payment-service booking-events  1          6               7               1               -               -               -
-    payment-service booking-events  0          12              12              0               -               -               -
+    payment-service booking-events  2          4               5               1               -               -               -
+    payment-service booking-events  1          2               2               0               -               -               -
+    payment-service booking-events  0          9               9               0               -               -               -
 
 --- Запускаем payment-service
   [PASS] после восстановления сага завершилась: ожидалось 'CONFIRMED', фактически 'CONFIRMED'
@@ -20,8 +20,8 @@
 
 --- Lag после восстановления:
     GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                     HOST            CLIENT-ID
-    payment-service booking-events  2          7               7               0               consumer-payment-service-1-9722444a-b054-4092-afca-594709017dec /172.19.0.14    consumer-payment-service-1
-    payment-service booking-events  1          8               8               0               consumer-payment-service-1-9722444a-b054-4092-afca-594709017dec /172.19.0.14    consumer-payment-service-1
-    payment-service booking-events  0          12              12              0               consumer-payment-service-1-9722444a-b054-4092-afca-594709017dec /172.19.0.14    consumer-payment-service-1
+    payment-service booking-events  2          6               6               0               consumer-payment-service-1-5e46ee43-50ec-43cd-bcbe-c3ebc4adac90 /172.30.250.10  consumer-payment-service-1
+    payment-service booking-events  1          2               2               0               consumer-payment-service-1-5e46ee43-50ec-43cd-bcbe-c3ebc4adac90 /172.30.250.10  consumer-payment-service-1
+    payment-service booking-events  0          9               9               0               consumer-payment-service-1-5e46ee43-50ec-43cd-bcbe-c3ebc4adac90 /172.30.250.10  consumer-payment-service-1
 
 ИТОГ: PASS=4 FAIL=0

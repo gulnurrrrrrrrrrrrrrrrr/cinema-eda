@@ -9,7 +9,7 @@
   [PASS] чтение переключено на: ожидалось 'primary', фактически 'primary'
   [PASS] отчёт работает (тоже read-only): ожидалось '200', фактически '200'
   [PASS] /health replica: ожидалось 'DEGRADED', фактически 'DEGRADED'
-    ticket-service  | 10:48:03.851 WARN  [cid=-] ReplicaRoutingConfig         : Реплика БД недоступна - read-only запросы переключ
+    ticket-service  | 11:26:53.320 WARN  [cid=-] ReplicaRoutingConfig         : Реплика БД недоступна - read-only запросы переключ
 
 --- Запускаем реплику (догоняет primary по слоту репликации)
   [PASS] после восстановления чтение с: ожидалось 'replica', фактически 'replica'
